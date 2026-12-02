@@ -1,7 +1,7 @@
 #ifndef _smpc_
 #define _smpc_
 
-#define SMPC_ADR 0x00100000;
+#define SMPC_ADR 0x20100000u
 
 using namespace std;
 
@@ -61,8 +61,8 @@ namespace SMPC
 		sshoff = 0x03,
 		sound_on = 0x06,
 		sndon = 0x06,
-		sound_off = 0x06,
-		sndoff = 0x06,
+		sound_off = 0x07,
+		sndoff = 0x07,
 		cd_on = 0x08,
 		cdon = 0x08,
 		cd_off = 0x09,
@@ -135,7 +135,6 @@ namespace SMPC
 			smpc_reg dd1; /* w 2 122 */
 			smpc_reg dd2; /* w 2 124 */
 			/* 2 bits */
-			u8 :8;
 			smpc_reg iosel; /* w 2 126 */
 			smpc_reg exle;  /* w 2 128 */
 		};
@@ -160,32 +159,27 @@ namespace SMPC
 		
 		//printlr("years dump : 0x%x",tmp);
 		
-		smpc->in[0].raw[0] = (years[0]&63) << 4 | ( years[1]&63 ); /* bit 0.3 *100, 4.7 *1000 */
-		smpc->in[1].raw[0] = (years[2]&63) << 4 | ( years[3]&63 ); /* bit 0.3 *1, 4.7 *10 */
+		smpc->in[0].reg = (years[0]&63) << 4 | ( years[1]&63 ); /* bit 0.3 *100, 4.7 *1000 */
+		smpc->in[1].reg = (years[2]&63) << 4 | ( years[3]&63 ); /* bit 0.3 *1, 4.7 *10 */
 		/* week day & month */
-		smpc->in[2].raw[0] = (wd&15) << 4 | (M&15); /* bit 0.3 month (1-12), bit 4.7 week day (0~7 sun~sat) */
-		smpc->in[2].raw[1] = 0;
+		smpc->in[2].reg = (wd&15) << 4 | (M&15); /* bit 0.3 month (1-12), bit 4.7 week day (0~7 sun~sat) */
 		/* day */
 		tmp=0; while(d > 9){ d-=10; tmp++; } tmp = ( tmp&63 ) << 4; // *10
-		smpc->in[3].raw[0] = tmp | ( d&63 ); /* bit 0.3 *1, 4.7 *10 */
-		smpc->in[3].raw[1] = 0;
+		smpc->in[3].reg = tmp | ( d&63 ); /* bit 0.3 *1, 4.7 *10 */
 		/* hours */
 		tmp=0; while(h > 9){ h-=10; tmp++; } tmp = ( tmp&63 ) << 4; // *10
-		smpc->in[4].raw[0] = tmp | ( h&63 ); /* bit 0.3 *1, 4.7 *10 */
-		smpc->in[4].raw[1] = 0;
+		smpc->in[4].reg = tmp | ( h&63 ); /* bit 0.3 *1, 4.7 *10 */
 		/* minutes */
 		tmp=0; while(m > 9){ m-=10; tmp++; } tmp = ( tmp&63 ) << 4; // *10
-		smpc->in[5].raw[0] = tmp | ( m&63 ); /* bit 0.3 *1, 4.7 *10 */
-		smpc->in[5].raw[1] = 0;
+		smpc->in[5].reg = tmp | ( m&63 ); /* bit 0.3 *1, 4.7 *10 */
 		/* seconds */
 		tmp=0; while(s > 9){ s-=10; tmp++; } tmp = ( tmp&63 ) << 4; // *10
-		smpc->in[6].raw[0] = tmp | ( s&63 ); /* bit 0.3 *1, 4.7 *10 */
-		smpc->in[6].raw[1] = 0;
+		smpc->in[6].reg = tmp | ( s&63 ); /* bit 0.3 *1, 4.7 *10 */
 		
 		//printlr("smpc input registers");
 		/*
 		for(tmp=0;tmp<7;tmp++){
-			printlr("ireg #%u 0x%x : 0x%x",tmp,&smpc->in[tmp].raw[0],smpc->in[tmp].raw[0]);
+			printlr("ireg #%u 0x%x : 0x%x",tmp,&smpc->in[tmp].reg,smpc->in[tmp].reg);
 		}*/
 		
 		//printlr("set command to 0x%x",time_setting);
@@ -198,7 +192,7 @@ namespace SMPC
 		
 		//printlr("released");
 		
-		//u8 * ok = &smpc->out[31].raw[0];
+		//u8 * ok = &smpc->out[31].reg;
 		//return *ok == 0b01101000 ? true : *ok;
 		//u32 wait = 0;
 		//while(*ok != 0b01101000);// printlr("wait rtc .. %u",++wait);

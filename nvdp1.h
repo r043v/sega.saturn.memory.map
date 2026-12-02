@@ -12,7 +12,8 @@ using namespace std;
 #define VDP1FB0 (VDP1_ADR+VDP1VRAMSIZE)
 #define VDP1FB0SIZE (256*1024)
 
-#define VDP1FB1 (VDP1FB1+VDP1FB0SIZE)
+/* Both buffers share the drawing-surface window on the CPU bus. */
+#define VDP1FB1 VDP1FB0
 #define VDP1FB1SIZE VDP1FB0SIZE
 
 #define VDP1REG (VDP1_ADR+0x100000)
