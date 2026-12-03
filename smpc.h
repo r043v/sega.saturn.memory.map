@@ -59,7 +59,9 @@ namespace SMPC
 		intback_oreg0_time_set = 0x80
 	};
 
-	/* SETTIME IREG0..6 ($20100001..0D), returned by status INTBACK
+	/* The battery backs the SMPC's RTC and its four SMEM bytes.
+	   The 256-Kbit backup RAM used for game saves is a separate device.
+	   SETTIME IREG0..6 ($20100001..0D), returned by status INTBACK
 	   in OREG1..7 ($20100023..2F). Month is binary (1..12), weekday
 	   is 0 for Sunday through 6 for Saturday, and all other fields are BCD. */
 	enum smpc_rtc_field {
