@@ -1121,6 +1121,80 @@ union vdp2 {
 };
 */
 
+/* SCRCTL 0x9A, ZMCTL 0x98, KTCTL 0xB4, WCTLA..D 0xD0..0xD6 */
+
+#define ZMCTL      (*(u16*)(VDP2REG+0x98))
+#define SCRCTL     (*(u16*)(VDP2REG+0x9A))
+#define WCTL(n)    (*(u16*)(VDP2REG+0xD0+(n)*2))
+
+union vdp2_zmctl { /* NBG0 in the low byte, NBG1 in the high byte */
+	r16 reg;
+	struct {
+		u16 n0zmhf : 1; /* reduction limit 1/2 */
+		u16 n0zmqt : 1; /* reduction limit 1/4 */
+		u16 : 6;
+		u16 n1zmhf : 1;
+		u16 n1zmqt : 1;
+		u16 : 6;
+	};
+};
+
+union vdp2_scrctl { /* NBG0 in the low byte, NBG1 in the high byte */
+	r16 reg;
+	struct {
+		u16 n0scc : 1; /* vertical cell scroll */
+		u16 n0lscx : 1; /* line scroll X */
+		u16 n0lscy : 1; /* line scroll Y */
+		u16 n0lzmx : 1; /* line zoom X */
+		u16 n0lsd : 2; /* line scroll interval: 1,2,4,8 lines */
+		u16 : 2;
+		u16 n1scc : 1;
+		u16 n1lscx : 1;
+		u16 n1lscy : 1;
+		u16 n1lzmx : 1;
+		u16 n1lsd : 2;
+		u16 : 2;
+	};
+};
+
+union vdp2_ktctl { /* rotation parameter A in the low byte, B in the high byte */
+	r16 reg;
+	struct {
+		u16 rakte : 1; /* coefficient table enable */
+		u16 rakdbs : 1; /* coefficient data size */
+		u16 rakmd : 2; /* coefficient mode */
+		u16 raklce : 1; /* line colour data from the coefficient */
+		u16 : 3;
+		u16 rbkte : 1;
+		u16 rbkdbs : 1;
+		u16 rbkmd : 2;
+		u16 rbklce : 1;
+		u16 : 3;
+	};
+};
+
+union vdp2_wctl { /* one screen per byte: WCTLA NBG0 NBG1, WCTLB NBG2 NBG3, WCTLC RBG0 sprite, WCTLD colour calculation */
+	r16 reg;
+	struct {
+		u16 w0e : 1; /* window 0 enable */
+		u16 w0a : 1; /* window 0 area: 1 = inside */
+		u16 w1e : 1;
+		u16 w1a : 1;
+		u16 swe : 1; /* sprite window enable */
+		u16 swa : 1;
+		u16 : 1;
+		u16 log : 1; /* 1 = AND, 0 = OR */
+		u16 hw0e : 1;
+		u16 hw0a : 1;
+		u16 hw1e : 1;
+		u16 hw1a : 1;
+		u16 hswe : 1;
+		u16 hswa : 1;
+		u16 : 1;
+		u16 hlog : 1;
+	};
+};
+
 #pragma pack(pop)
 
 #endif
