@@ -18,7 +18,7 @@
 
 /* smpc */
 
-#define PARALLELIO (*(u8*)0x2010007)
+#define PARALLELIO (*(u8*)0x20100075)
 #define PARALLELIODDR1 (*(u8*)0x20100079)
 #define PARALLELIODDR2 (*(u8*)0x2010007B)
 #define PARALLELIOPDR1 (*(u8*)0x20100075)
