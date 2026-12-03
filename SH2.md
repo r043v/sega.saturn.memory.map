@@ -17,3 +17,13 @@ Le maître peut installer la routine de démarrage de l’esclave avant `SSHON`
 `$06001000`. `SINIT` déclenche une capture du FRT de l’esclave.
 
 [Guide Sega du double CPU, § 4.3–4.4](https://antime.kapsi.fi/sega/files/ST-202-R1-120994.pdf#page=8)
+
+## Vecteurs des temporisateurs sur puce
+
+Le BIOS japonais v1.00 initialise sur le maître les octets `$FFFFFE66`
+à `$FFFFFE68` à `$64`, `$65`, `$66`. Il s'agit, dans l'ordre, des
+vecteurs FRT de capture, de comparaison et de débordement (VCRC et VCRD).
+Le vecteur d'interruption du watchdog est `$68` dans l'octet haut de
+VCRWDT à `$FFFFFEE4`. Ces valeurs font partie de l'état transmis au
+jeu. Bomberman configure TIER et IPRB avant de s'appuyer sur le vecteur
+de comparaison hérité du BIOS.
