@@ -22,3 +22,20 @@ puis contient `SelPart`, `Format`, `Stat`, `Write`, `Read`, `Delete`,
 `Dir`, `Verify`, `GetDate`, `SetDate`, suivis d'un pointeur interne.
 
 [Manuel Sega des bibliothèques système, bibliothèque BUP](https://antime.kapsi.fi/sega/files/ST-162-R1-092994.pdf#page=46)
+
+La mémoire interne de 32 Kio occupe les octets impairs de la fenêtre
+`$00180000–$0018FFFF` (`$20180000` en accès non caché). Le formatage
+observé écrit quatre fois la chaîne ASCII `BackUpRam Format` dans le
+premier bloc de 64 octets et met le reste à zéro. Sur une mémoire vide
+formatée, `BUP_Stat` renvoie 512 blocs de 64 octets, dont 510 libres, et
+29 550 octets disponibles. Une mémoire vierge renvoie `BUP_UNFORMAT` (2).
+
+## Vecteurs d'interruption
+
+Le vecteur de service `$06000310` pointe sur `SYS_SETSINT`. Un
+gestionnaire nul rétablit le vecteur par défaut, lu dans la ROM à
+`$20000600 + 4 × numéro` avec le BIOS japonais v1.00. La valeur est
+écrite à `VBR + 4 × numéro`. Par exemple, pour la fin de DMA SCU de
+niveau 0 (vecteur `$4B`), la valeur par défaut est `$0600087C`.
+
+[Manuel Sega des bibliothèques système, SYS_SETSINT](https://antime.kapsi.fi/sega/files/ST-162-R1-092994.pdf#page=13)
