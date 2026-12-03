@@ -274,6 +274,15 @@ namespace VDP1
 		local_coordinate = 0b1010
 	};	
 	
+	/* CMDPMOD (command + 0x04), masks for the 16-bit bus word.
+	   Texture format and colour calculation are independent fields. */
+	enum {
+		vdp1_cmdpmod_color_mode_mask = 0x0038,
+		vdp1_cmdpmod_color_mode_shift = 3,
+		vdp1_cmdpmod_color_calc_mask = 0x0007,
+		vdp1_cmdpmod_gouraud_enable = 0x0004
+	};
+
 	/* .pmod.color.mode */
 	enum __attribute__ ((__packed__)) commands_color_mode {
 		bank_16 = 0b000,
@@ -395,6 +404,9 @@ namespace VDP1
 				};
 			} d;
 			
+			/* CMDGRDA (+0x1c): VRAM byte address / 8. Four RGB555 words
+			   in A, B, C, D order. Each 5-bit channel has neutral value
+			   16. From least significant: red, green, blue. */
 			r16 gouraud;
 			
 			u16 : 16;

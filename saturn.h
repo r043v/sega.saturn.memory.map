@@ -14,6 +14,7 @@
 #include "vdp1.h"
 #include "vdp2.h"
 #include "smpc.h"
+#include "cdblock.h"
 #include "m68k.h"
 
 /* smpc */

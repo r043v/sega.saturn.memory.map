@@ -51,6 +51,25 @@ namespace SMPC
 		};
 	};
 
+	/* INTBACK status acquisition: OREG0 at $20100021.
+	   RESD starts set and is cleared by RESENAB, set again by RESDISA.
+	   STE is clear after an SMPC cold reset until SETTIME. */
+	enum smpc_intback_status_oreg0 {
+		intback_oreg0_reset_disabled = 0x40,
+		intback_oreg0_time_set = 0x80
+	};
+
+	/* SETTIME IREG0..6 ($20100001..0D), returned by status INTBACK
+	   in OREG1..7 ($20100023..2F). Month is binary (1..12), weekday
+	   is 0 for Sunday through 6 for Saturday, and all other fields are BCD. */
+	enum smpc_rtc_field {
+		rtc_year_high, rtc_year_low, rtc_weekday_month, rtc_day,
+		rtc_hour, rtc_minute, rtc_second
+	};
+
+	/* SF bit 0 clears at command completion. INTBACK requests a System
+	   Manager interrupt when results are ready. Other commands, including
+	   RESENAB and RESDISA, do not request that SCU interrupt. */
 	enum smpc_cmd {
 		/* resetable */
 		master_SH2_on = 0x00,
