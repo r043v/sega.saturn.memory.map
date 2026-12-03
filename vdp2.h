@@ -78,6 +78,9 @@ union vdp2_exten {
 		u16 exbgen : 1;
 		u16  dasel : 1;
 		u16 : 6;
+		u16 exsyen : 1;
+		u16 exlten : 1;
+		u16 : 6;
 	};
 };
 
@@ -305,9 +308,9 @@ union vdp2_chctl {
 		u32 nbg1 : 1; // bit 9
 		u32 : 6;
 		// word 1, b
-		u32 : 8;
+		u32 : 9;
 		u32 rbg0 : 1; // bit 9
-		u32 : 7;
+		u32 : 6;
 	} mode;
 	
 	union {
@@ -359,9 +362,9 @@ union vdp2_bmpn {
 	struct {
 		u32 : 5;
 		u32 nbg0 : 1; // bit 5
-		u32 : 8;
-		u32 nbg1 : 1; // bit 13;
-		u32 : 1;
+		u32 : 7;
+		u32 nbg1 : 1; // bit 13
+		u32 : 2;
 		
 		u32 : 5;
 		u32 rgb0 : 1; // bit 5
@@ -386,8 +389,8 @@ union vdp2_bmpn {
 		u32 nbg1 : 3; // bit 8-10
 		u32 : 5;
 		
-		u32 rbg0 : 2; // bit 0-2
-		u32 : 14;
+		u32 rbg0 : 3; // bit 0-2
+		u32 : 13;
 	} palNb;
 };
 
@@ -795,6 +798,174 @@ Color Offset B (BLUE)
 */
 
 /* end vdp2 */
+
+/* bit order: fields are declared from bit 0 up (as above) */
+
+/* registers 0x10 and 0xA8..0x11E, names as in the manual */
+
+#define VDP2CYC    (VDP2REG+0x10) /* CYCA0L .. CYCB1U */
+#define LNCLTA     (*(u32*)(VDP2REG+0xA8)) /* line color screen table address, bit 31: LCCLMD */
+#define BKTA       (*(u32*)(VDP2REG+0xAC)) /* back screen table address, bit 31: BKCLMD */
+#define RPMD       (*(u16*)(VDP2REG+0xB0))
+#define RPRCTL     (*(u16*)(VDP2REG+0xB2))
+#define KTCTL      (*(u16*)(VDP2REG+0xB4))
+#define KTAOF      (*(u16*)(VDP2REG+0xB6))
+#define WPOS(n,i)  (*(u16*)(VDP2REG+0xC0+((n)*8)+((i)*2))) /* window n: SX SY EX EY */
+#define SPCTL      (*(u16*)(VDP2REG+0xE0))
+#define SDCTL      (*(u16*)(VDP2REG+0xE2))
+#define CRAOFA     (*(u16*)(VDP2REG+0xE4))
+#define CRAOFB     (*(u16*)(VDP2REG+0xE6))
+#define LNCLEN     (*(u16*)(VDP2REG+0xE8))
+#define SFPRMD     (*(u16*)(VDP2REG+0xEA))
+#define CCCTL      (*(u16*)(VDP2REG+0xEC))
+#define SFCCMD     (*(u16*)(VDP2REG+0xEE))
+#define PRIS(n)    (*(u16*)(VDP2REG+0xF0+(n)*2)) /* PRISA..PRISD: sprite 2n | 2n+1 */
+#define PRIN(n)    (*(u16*)(VDP2REG+0xF8+(n)*2)) /* PRINA, PRINB, PRIR */
+#define CCRS(n)    (*(u16*)(VDP2REG+0x100+(n)*2))
+#define CCRN(n)    (*(u16*)(VDP2REG+0x108+(n)*2))
+#define CCRLB      (*(u16*)(VDP2REG+0x10E))
+#define CLOFEN     (*(u16*)(VDP2REG+0x110))
+#define CLOFSL     (*(u16*)(VDP2REG+0x112))
+#define COFS(i)    (*(u16*)(VDP2REG+0x114+(i)*2)) /* A r g b, B r g b: 9-bit signed */
+
+#pragma pack(push, 2)
+
+/* SPCTL */
+union vdp2_spctl {
+	r16 reg;
+	struct {
+		u16 sptype : 4;
+		u16 spwinen : 1;
+		u16 spclmd : 1;
+		u16 : 2;
+		u16 spccn : 3;
+		u16 : 1;
+		u16 spcccs : 2;
+		u16 : 2;
+	};
+};
+
+/* SDCTL */
+union vdp2_sdctl {
+	r16 reg;
+	struct {
+		u16 nbg0 : 1;
+		u16 nbg1 : 1;
+		u16 nbg2 : 1;
+		u16 nbg3 : 1;
+		u16 rbg0 : 1;
+		u16 bdsden : 1;
+		u16 : 2;
+		u16 tpsdsl : 1;
+		u16 : 7;
+	};
+};
+
+/* CRAOFA/B: colour RAM address offset, 3 bits each */
+union vdp2_craof {
+	r32 reg;
+	struct {
+		u32 nbg0 : 3; u32 : 1;
+		u32 nbg1 : 3; u32 : 1;
+		u32 nbg2 : 3; u32 : 1;
+		u32 nbg3 : 3; u32 : 1;
+		u32 rbg0 : 3; u32 : 1;
+		u32 sprite : 3; u32 : 9;
+	};
+};
+
+/* LNCLEN: line colour screen enable */
+union vdp2_lnclen {
+	r16 reg;
+	struct {
+		u16 nbg0 : 1;
+		u16 nbg1 : 1;
+		u16 nbg2 : 1;
+		u16 nbg3 : 1;
+		u16 rbg0 : 1;
+		u16 sprite : 1;
+		u16 : 10;
+	};
+};
+
+/* CLOFEN (enable) / CLOFSL (offset A or B select) */
+union vdp2_clof {
+	r16 reg;
+	struct {
+		u16 nbg0 : 1;
+		u16 nbg1 : 1;
+		u16 nbg2 : 1;
+		u16 nbg3 : 1;
+		u16 rbg0 : 1;
+		u16 back : 1;
+		u16 sprite : 1;
+		u16 : 9;
+	};
+};
+
+/* SFPRMD, SFCCMD: 2 bits per screen */
+union vdp2_screen_mode2 {
+	r16 reg;
+	struct {
+		u16 nbg0 : 2;
+		u16 nbg1 : 2;
+		u16 nbg2 : 2;
+		u16 nbg3 : 2;
+		u16 rbg0 : 2;
+		u16 : 6;
+	};
+};
+
+/* CCCTL */
+union vdp2_ccctl {
+	r16 reg;
+	struct {
+		u16 nbg0 : 1;
+		u16 nbg1 : 1;
+		u16 nbg2 : 1;
+		u16 nbg3 : 1;
+		u16 rbg0 : 1;
+		u16 lccc : 1;
+		u16 spcc : 1;
+		u16 : 1;
+		u16 ccmd : 1;
+		u16 ccrtmd : 1;
+		u16 excc : 1;
+		u16 : 1;
+		u16 bokn : 3;
+		u16 boken : 1;
+	};
+};
+
+/* PRISA..PRISD, PRINA, PRINB, PRIR: two 3-bit priorities per word, 0..7 */
+union vdp2_pri {
+	r16 reg;
+	struct {
+		u16 even : 3; u16 : 5;
+		u16 odd  : 3; u16 : 5;
+	};
+};
+
+/* CCRSA..CCRLB: two 5-bit ratios per word */
+union vdp2_ccr {
+	r16 reg;
+	struct {
+		u16 even : 5; u16 : 3;
+		u16 odd  : 5; u16 : 3;
+	};
+};
+
+/* BKTA, LNCLTA (the two words as one 32b register): table address in words, 19 bits, bit 31 = single colour mode */
+union vdp2_screen_table {
+	r32 reg;
+	struct {
+		u32 address : 19;
+		u32 : 12;
+		u32 single : 1;
+	};
+};
+
+#pragma pack(pop)
 
 /* vdp2 registers */
 
