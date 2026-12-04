@@ -1,5 +1,13 @@
 # Services de la ROM de démarrage Saturn
 
+## Zone système laissée par le BIOS avant l'IP
+
+| Adresse en RAM haute | Contenu observé (comparaison Yabause, BIOS réel, au passage au jeu) |
+| --- | --- |
+| `$06000C00` (256 octets) | Copie des 256 premiers octets de données utilisateur du secteur 0 du disque : `SEGA SEGASATURN `, fabricant, produit, version, date, périphériques, zones, taille et entrée de l'IP |
+
+Un démarrage sans BIOS doit reproduire cette copie.
+
 ## Bibliothèque de sauvegarde (BUP)
 
 | Adresse en RAM haute | Contenu observé avec le BIOS japonais v1.00 |
