@@ -22,4 +22,19 @@
    = 0x0FC1 (DCHG effacé, SCDQ levé) et CR1–CR4 = 2100 4101 0100 0096 :
    lecteur en pause, FAD 150 et réponse périodique. */
 
+/* CS2 hors registres (observé Yabause, reproduit dans m0boy) : seuls $25890000-$2589003F répondent (HIRQ +08, masque +0C,
+   CR1..CR4 +18..+24 ; flux de données $25818000 / $25898000). Le reste de CS2 lit $FF et ignore les écritures.
+   Le noyau « 0;1 » de Bomberman (navigateur NetLink, chargé en $06010000) teste un modem par écho du registre scratch UART
+   ($2589501D <- $5A, relecture) : avec $FF il conclut « pas de modem » et charge XS028000.EXE (FAD $F14, 24 secteurs,
+   base $280000) puis /BOMSS/PROGRAM.BIN. Sondage : boucle bornée par un compteur de ticks (30) en $0608B980.
+
+   Séquence CD observée (Yabause), identique chez nous sur 200 commandes : 52/53/61/06/62 par secteur lu (get number, calc
+   size, get data, end transfer, delete), FAD +1 à chaque cycle ; statut $03 (PLAY) puis $01 (PAUSE) à la fin ; après
+   un Read File le nibble haut de l'octet bas de CR1 vaut 8, 0 après Play. Après le dernier secteur Yabause a HIRQ=$0FD3
+   (DRDY, SCDQ levés, CSCT bas), nous $0BD5 (CSCT levé, DRDY et SCDQ bas) : écart ouvert. Yabause laisse ensuite
+   le noyau sonder l'UART ~43 trames puis saute en XS028000 ($286E40 : 75 00 abort, 04 init, 60 00, ...) ; nous
+   restons dans le noyau (4401/4200/4603/4800 en boucle). Délai de livraison Yabause : ~21 interrogations avant le
+   1er secteur puis lots de 3, 1, 1 (0x6300), nous livrons tout d'un coup. Journal : domaine DSY3 « cdlog »
+   (deepeel desync log). */
+
 #endif
