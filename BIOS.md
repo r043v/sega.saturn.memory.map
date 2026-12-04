@@ -30,6 +30,9 @@ premier bloc de 64 octets et met le reste à zéro. Sur une mémoire vide
 formatée, `BUP_Stat` renvoie 512 blocs de 64 octets, dont 510 libres, et
 29 550 octets disponibles. Une mémoire vierge renvoie `BUP_UNFORMAT` (2).
 
+Saturn Bomberman (US) appelle, sur la mémoire formatée vide, `BUP_Dir` (index 7 de la table) avant d'afficher son
+menu. Sans fichier, `BUP_Dir` renvoie 0 ; `Read`, `Delete` et `Verify` d'un nom absent renvoient 5.
+
 ## Vecteurs d'interruption
 
 Le vecteur de service `$06000310` pointe sur `SYS_SETSINT`. Un
