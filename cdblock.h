@@ -22,6 +22,15 @@
    = 0x0FC1 (DCHG effacé, SCDQ levé) et CR1–CR4 = 2100 4101 0100 0096 :
    lecteur en pause, FAD 150 et réponse périodique. */
 
+/* Bit 7 de l'octet bas de CR1 (Saturnus CurPosInfo.is_cdrom, Yabause) : la tête
+   est sur un secteur CD-ROM (données), pas CD-DA.  Vrai dès que le FAD courant
+   est dans la piste de données (150..lead-out), faux sur les pistes audio et
+   après le lead-out ; un secteur lu pendant un Play donne 1 si subheader
+   0x40 (données), 0 si CD-DA.  Observé Clockwork Knight US au démarrage du
+   jeu (Saturnus CR1=0180, pause dans la piste de données FAD 645) : le HLE
+   qui ne positionne pas ce bit répond 0100.  Répété dans chaque réponse de
+   statut (commandes 00/04/06/20..48, périodique 0x20 incluse). */
+
 /* CS2 hors registres (observé Yabause, reproduit dans m0boy) : seuls $25890000-$2589003F répondent (HIRQ +08, masque +0C,
    CR1..CR4 +18..+24 ; flux de données $25818000 / $25898000). Le reste de CS2 lit $FF et ignore les écritures.
    Le noyau « 0;1 » de Bomberman (navigateur NetLink, chargé en $06010000) teste un modem par écho du registre scratch UART
