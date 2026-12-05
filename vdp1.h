@@ -16,7 +16,18 @@ using namespace std;
 #define VDP1FB1 VDP1FB0
 #define VDP1FB1SIZE VDP1FB0SIZE
 
-#define VDP1REG (VDP1_ADR+0x100000)
+/* La fenêtre des registres recouvre les 32 premiers octets de la fenêtre framebuffer ($05C80000-$05C8001F),
+   pas une zone séparée : observé sur Clockwork Knight US (Saturnus) — le jeu écrit TVMR/FBCR en $05C80000 et
+   le HLE qui répondait à une fenêtre distincte ne voyait aucune écriture (écrans noirs, aucun échange). */
+#define VDP1REG VDP1FB0
+
+/* Échange des deux framebuffers (Saturnus) : FBCR.FCM (bit 1) positionné = échange manuel — une écriture de
+   FBCR avec FCM demande l'échange au prochain VBlank (effectif si FCT/bit 0 est aussi présent dans FBCR à ce
+   moment) ; FCM effacé = échange automatique à chaque VBlank, et PTMR bit 1 relance le dessin après l'échange
+   (le VDP1 dessine dans le tampon devenu côté dessin, l'affichage montre l'autre).  Au démarrage le BIOS laisse
+   TVMR=0x0003 (16 bits), FBCR=0x0002, PTMR=0x0002, EWRR=0x58E0 (Clockwork Knight US).  Clockwork Knight :
+   chambre de l'intro décodée pendant les trames noires puis publiée d'un bloc par l'échange (0 → ~38 000 pixels
+   en une trame) ; un noyau sans échange la dessine progressivement sur ~200 trames. */
 
 #define TVMR (*(u16*)VDP1REG)
 #define FBCR (*(u16*)(VDP1REG+2))
@@ -25,10 +36,11 @@ using namespace std;
 #define EWLR (*(u16*)(VDP1REG+8))
 #define EWRR (*(u16*)(VDP1REG+10))
 #define ENDR (*(u16*)(VDP1REG+12))
-#define EDSR (*(u16*)(VDP1REG+14))
-#define LOPR (*(u16*)(VDP1REG+16))
-#define COPR (*(u16*)(VDP1REG+18))
-#define MODR (*(u16*)(VDP1REG+20))
+/* $0E réservé ; EDSR à $10, LOPR à $12, COPR à $14, MODR à $18 (mednafen/Yabause, vérifié par capture). */
+#define EDSR (*(u16*)(VDP1REG+16))
+#define LOPR (*(u16*)(VDP1REG+18))
+#define COPR (*(u16*)(VDP1REG+20))
+#define MODR (*(u16*)(VDP1REG+24))
 
 #pragma pack(push, 1)
 
