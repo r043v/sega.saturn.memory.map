@@ -21,6 +21,16 @@ namespace SMPC
 		    more = (1<<7)
 	};
 
+	/* INTBACK direct connection. Low nibble of the ID counts payload bytes.
+	   Both pads start with two active-low button bytes. The 3D pad model
+	   appends four axis bytes before the next port. */
+	enum smpc_peripheral {
+		direct_port = 0xf1,
+		digital_pad_id = 0x02,
+		analog_pad_id = 0x16,
+		payload_size_mask = 0x0f
+	};
+
 	union smpc_reg {
 		u16 raw16;
 		u8 raw[2];

@@ -8,6 +8,16 @@ vidéo. Les temps d’accès au bus peuvent s’ajouter au coût d’exécution.
 
 Référence : [Renesas, SH‑1/SH‑2/SH‑DSP Software Manual, § 6.1.6](https://www.renesas.com/en/document/mas/sh-1sh-2sh-dsp-software-manual?r=1054696#page=153).
 
+## Activation du DMAC
+
+Le bit 0 (DE) de CHCR0 ($FFFFFF8C) ou CHCR1 ($FFFFFF9C) arme le canal.
+Le bit 1 (TE) indique la fin du transfert. DMAOR ($FFFFFFB0) porte
+l’autorisation globale DME au bit 0. Quand DME passe à 1, réexaminer
+les deux canaux déjà armés en tenant compte des requêtes et des erreurs.
+
+Dans le rejeu de NiGHTS USA RE, le jeu arme le canal 1 avant d’écrire
+DMAOR puis attend à $0602B538 tant que (CHCR1 & 3) vaut 1.
+
 ## Démarrage du SH‑2 esclave
 
 Le maître peut installer la routine de démarrage de l’esclave avant `SSHON`

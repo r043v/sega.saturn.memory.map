@@ -29,6 +29,12 @@ routine déployée par le BIOS, elle commence par l'adresse de déploiement,
 puis contient `SelPart`, `Format`, `Stat`, `Write`, `Read`, `Delete`,
 `Dir`, `Verify`, `GetDate`, `SetDate`, suivis d'un pointeur interne.
 
+Dans le rejeu HLE de NiGHTS USA RE, l’appel avec PR = $060056E0
+passe par `SetDate` (index 10, décalage $28). Le modèle lit en R4
+l’adresse de cinq octets binaires (année depuis 1980, mois, jour,
+heure, minute) et renvoie en R0 les minutes depuis le 1er janvier
+1980 à minuit. Les adresses des routines HLE sont propres à l’émulateur.
+
 [Manuel Sega des bibliothèques système, bibliothèque BUP](https://antime.kapsi.fi/sega/files/ST-162-R1-092994.pdf#page=46)
 
 La mémoire interne de 32 Kio occupe les octets impairs de la fenêtre
