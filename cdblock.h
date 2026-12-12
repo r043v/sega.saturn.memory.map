@@ -5,6 +5,23 @@
    LBA + 150 across files. The second BIN starts at LBA 19560, with INDEX 01
    225 sectors later (FAD 0x4DDF). Its MODE2 XA Form 1 records carry 2048
    payload bytes starting at byte 24, after the duplicated subheader. */
+/* NiGHTS US RE, m0boy command trace at frame 1465. CR3 high selects
+   the filter (30/40/42/44/46) or partition (51/52/54/61/62/63).
+   Mode 0x41 combines a half-open FAD interval with XA file equality.
+   Filter 0: FAD 0x4ddf, 315 sectors, file 1 -> partition 0.
+   Filter 1: FAD 0x4de1, 273 sectors, file 2 -> partition 1.
+   4603 0001 0000 0000 chains a miss on filter 0 to filter 1.
+   Bit assignments below follow the local BizHawk 2.2.1 CDB model. */
+#define SATURN_CD_FILTER_FILE       0x01u
+#define SATURN_CD_FILTER_CHANNEL    0x02u
+#define SATURN_CD_FILTER_SUBMODE    0x04u
+#define SATURN_CD_FILTER_CODING     0x08u
+#define SATURN_CD_FILTER_INVERT_XA  0x10u
+#define SATURN_CD_FILTER_FAD        0x40u
+#define SATURN_CD_FILTER_INIT       0x80u
+#define SATURN_CD_CONNECT_MATCH     0x01u
+#define SATURN_CD_CONNECT_MISS      0x02u
+
 #define SATURN_CD_BLOCK_BASE 0x25890000u
 #define SATURN_CD_HIRQREQ     (SATURN_CD_BLOCK_BASE + 0x08u)
 #define SATURN_CD_HIRQMASK    (SATURN_CD_BLOCK_BASE + 0x0cu)
