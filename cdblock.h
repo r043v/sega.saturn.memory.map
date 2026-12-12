@@ -1,6 +1,10 @@
 #ifndef SATURN_CDBLOCK_H
 #define SATURN_CDBLOCK_H
 
+/* Disc addressing observed in the NiGHTS US RE replay. A FAD counts from
+   LBA + 150 across files. The second BIN starts at LBA 19560, with INDEX 01
+   225 sectors later (FAD 0x4DDF). Its MODE2 XA Form 1 records carry 2048
+   payload bytes starting at byte 24, after the duplicated subheader. */
 #define SATURN_CD_BLOCK_BASE 0x25890000u
 #define SATURN_CD_HIRQREQ     (SATURN_CD_BLOCK_BASE + 0x08u)
 #define SATURN_CD_HIRQMASK    (SATURN_CD_BLOCK_BASE + 0x0cu)
