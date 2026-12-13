@@ -52,6 +52,18 @@
    qui ne positionne pas ce bit répond 0100.  Répété dans chaque réponse de
    statut (commandes 00/04/06/20..48, périodique 0x20 incluse). */
 
+/* Commande Play (0x10) : CR1 (octet bas) + CR2 = début, CR3 (octet bas) + CR4
+   = fin.  Si le bit 23 de la valeur 24 bits est posé, c'est une FAD (0x800000
+   | FAD) ; sinon c'est une piste dans les bits 8-15 et un index dans les bits
+   0-7.  L'octet haut de CR3 (CR3 >> 8) porte le mode de lecture (0x0F pour une
+   lecture de données).  Observé NiGHTS US, trames 1173 et suivantes :
+   1000 1100 0F00 1100 -> Play de la piste 17 (début = FAD de la piste 17 de
+   la TOC, fin = début de la piste 18), et non « piste 1 jusqu'au bout du
+   disque ».  Une première lecture de FAD 0x96 jusqu'à la fin du disque
+   (98 117 secteurs) était l'erreur de décodage corrigée dans m0boy
+   (play_track_fad).  Mednafen cdb.cpp StartSeek() fait la même conversion via
+   (cmd_target >> 8) & 0xFF / cmd_target & 0xFF. */
+
 /* CS2 hors registres (observé Yabause, reproduit dans m0boy) : seuls $25890000-$2589003F répondent (HIRQ +08, masque +0C,
    CR1..CR4 +18..+24 ; flux de données $25818000 / $25898000). Le reste de CS2 lit $FF et ignore les écritures.
    Le noyau « 0;1 » de Bomberman (navigateur NetLink, chargé en $06010000) teste un modem par écho du registre scratch UART

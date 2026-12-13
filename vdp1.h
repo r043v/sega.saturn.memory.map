@@ -418,7 +418,15 @@ namespace VDP1
 			
 			/* CMDGRDA (+0x1c): VRAM byte address / 8. Four RGB555 words
 			   in A, B, C, D order. Each 5-bit channel has neutral value
-			   16. From least significant: red, green, blue. */
+			   16. From least significant: red, green, blue.
+			   NiGHTS US (trames 1390, commandes 1012 pmod=08cc colr=2140) :
+			   lue à l'adresse grda*8, la table contient par exemple
+			   1cc6 5a0f 1063 1cc6 (canaux 5 bits ~6/15/22), pas des 16
+			   neutres.  BizHawk 2.2.1 (Mednafen) calcule la Gouraud avec
+			   gouraud_lut[canal_pixel + canal_shade], saturation à 31,
+			   SANS biais -16 : la valeur 0 de la table ne change pas la
+			   couleur.  deepeel suit BizHawk (retrait du -16) ; c'est une
+			   particularité de l'oracle à garder séparée du manuel. */
 			r16 gouraud;
 			
 			u16 : 16;

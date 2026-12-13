@@ -81,7 +81,18 @@ namespace SMPC
 
 	/* SF bit 0 clears at command completion. INTBACK requests a System
 	   Manager interrupt when results are ready. Other commands, including
-	   RESENAB and RESDISA, do not request that SCU interrupt. */
+	   RESENAB and RESDISA, do not request that SCU interrupt.
+
+	   Durée observée (Mednafen smpc.cpp, 4 MHz) : INTBACK consomme ~952
+	   horloges SMPC, plus ~26 par octet périphérique (SMPC_EAT_CLOCKS /
+	   JR_EAT), soit quelques milliers de cycles SH-2 (SF reste posé).  Avec
+	   3D pad, NiGHTS US lit la réponse INTBACK un trame après la requête :
+	   la valeur décodée à la trame N est celle du film N-1 (mesuré : A du
+	   film 1298 décodé à 1299, B du film 1301 décodé à 1302).  Le jeu
+	   interroge le SMPC à ~30 Hz (deux trames d'écart selon les scènes).
+	   Attention : forcer une durée INTBACK réaliste dans deepeel décale la
+	   séquence de boot NiGHTS (retour à l'écran titre) ; le noyau garde
+	   ~300 cycles par défaut. */
 	enum smpc_cmd {
 		/* resetable */
 		master_SH2_on = 0x00,
