@@ -16,10 +16,9 @@ using namespace std;
 #define VDP1FB1 VDP1FB0
 #define VDP1FB1SIZE VDP1FB0SIZE
 
-/* La fenêtre des registres recouvre les 32 premiers octets de la fenêtre framebuffer ($05C80000-$05C8001F),
-   pas une zone séparée : observé sur Clockwork Knight US (Saturnus) — le jeu écrit TVMR/FBCR en $05C80000 et
-   le HLE qui répondait à une fenêtre distincte ne voyait aucune écriture (écrans noirs, aucun échange). */
-#define VDP1REG VDP1FB0
+/* The draw buffer is mirrored at $05CC0000. Clockwork Knight US and
+   240p Test Suite access the separate register block via $25D00000. */
+#define VDP1REG (VDP1_ADR+0x100000)
 
 /* Échange des deux framebuffers (Saturnus) : FBCR.FCM (bit 1) positionné = échange manuel — une écriture de
    FBCR avec FCM demande l'échange au prochain VBlank (effectif si FCT/bit 0 est aussi présent dans FBCR à ce
