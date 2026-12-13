@@ -85,11 +85,15 @@ namespace SMPC
 
 	   Durée observée (Mednafen smpc.cpp, 4 MHz) : INTBACK consomme ~952
 	   horloges SMPC, plus ~26 par octet périphérique (SMPC_EAT_CLOCKS /
-	   JR_EAT), soit quelques milliers de cycles SH-2 (SF reste posé).  Avec
-	   3D pad, NiGHTS US lit la réponse INTBACK un trame après la requête :
-	   la valeur décodée à la trame N est celle du film N-1 (mesuré : A du
-	   film 1298 décodé à 1299, B du film 1301 décodé à 1302).  Le jeu
-	   interroge le SMPC à ~30 Hz (deux trames d'écart selon les scènes).
+	   JR_EAT), soit quelques milliers de cycles SH-2 (SF reste posé).
+	   L'échantillonnage des ports a lieu quand la commande INTBACK s'exécute
+	   (InputCallback, InputLagged dans smpc.cpp), pas à la publication du
+	   rapport : la valeur décodée à la trame N est celle échantillonnée à la
+	   commande de la trame N ou N-1 selon que le balayage a franchi la
+	   frontière de trame. Avec 3D pad, NiGHTS US lit cette réponse : A du
+	   film 1298 décodé à 1299, Start du film 1301 décodé à 1302 (mesures des
+	   deux côtés ; deepeel décodait A à 1298 et Start à 1300 avant de fixer
+	   l'échantillon à la commande).
 	   Attention : forcer une durée INTBACK réaliste dans deepeel décale la
 	   séquence de boot NiGHTS (retour à l'écran titre) ; le noyau garde
 	   ~300 cycles par défaut. */
